@@ -1,4 +1,4 @@
-name: android
+name: android-v2
 on:
   push:
     paths: ['game.zip']
