@@ -12,7 +12,9 @@ jobs:
         with: {distribution: temurin, java-version: 17}
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: 9.1.0}
-      - run: unzip -q -o game.zip -d src
+      - run: |
+          unzip -q -o game.zip -d src
+          cp -r "$(dirname "$(find src -type d -name public | head -1)")"/. .
       - run: mkdir -p android/app/src/main/assets && cp -r public/. android/app/src/main/assets/ && cp config.json android/app/src/main/assets/
         working-directory: src
       - run: echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
