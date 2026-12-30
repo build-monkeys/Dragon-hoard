@@ -1,7 +1,7 @@
 name: android-v2
 on:
   push:
-    paths: ['game.zip']
+    paths: ['game.zip', '.github/workflows/android.yml']
   workflow_dispatch:
 jobs:
   release:
