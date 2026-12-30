@@ -4,7 +4,7 @@ on:
     paths: ['game.zip']
   workflow_dispatch:
 jobs:
-  apk:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,9 +15,17 @@ jobs:
       - run: unzip -q -o game.zip -d src
       - run: mkdir -p android/app/src/main/assets && cp -r public/. android/app/src/main/assets/ && cp config.json android/app/src/main/assets/
         working-directory: src
-      - run: gradle -p android assembleDebug
+      - run: echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      - run: gradle -p android assembleRelease bundleRelease
         working-directory: src
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       - uses: actions/upload-artifact@v4
         with:
-          name: dragon-hoard-debug-apk
-          path: src/android/app/build/outputs/apk/debug/app-debug.apk
+          name: dragon-hoard-release
+          path: |
+            src/android/app/build/outputs/apk/release/app-release.apk
+            src/android/app/build/outputs/bundle/release/app-release.aab
